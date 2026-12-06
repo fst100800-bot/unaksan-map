@@ -120,7 +120,6 @@
     border-radius: 10px; font-size: 11.5px; max-width: 88%;
   }
 
-  /* 시설목록 드로어/모달 */
   .list-modal-backdrop {
     position: fixed; inset: 0; z-index: 1200;
     background: rgba(0,0,0,0.5); display: none; align-items: flex-end; justify-content: center;
@@ -306,7 +305,6 @@
     </span>
     <span id="compassLabel">N 북쪽</span>
   </button>
-  <button type="button" class="s-btn" id="btnMapType">일반지도</button>
 </div>
 
 <div class="msg-bar" id="msgBar">카카오 순수 스카이뷰 지도입니다. 시설 핀이나 산책로를 눌러보세요.</div>
@@ -743,9 +741,8 @@ window.onload = function() {
     woodcraft: FOLDER_WOODCRAFT
   };
 
-  // 카카오 순수 스카이뷰(SKYVIEW) 기본 초기화
+  // 카카오 순수 스카이뷰(SKYVIEW) 고정 초기화
   var mapCenter = new kakao.maps.LatLng(37.8819, 127.3056);
-  var isSkyview = true;
   var map = new kakao.maps.Map(mapEl, {
     center: mapCenter,
     level: 2,
@@ -754,7 +751,6 @@ window.onload = function() {
   map.setMinLevel(0);
   map.setMaxLevel(4);
 
-  // 전체보기 시 모든 시설과 산책로가 잘리지 않도록 여유 있게 영역 피팅
   function fitAllForestBounds() {
     var bounds = new kakao.maps.LatLngBounds();
     PLACES.forEach(function(p) {
@@ -771,7 +767,6 @@ window.onload = function() {
   }
   fitAllForestBounds();
 
-  // 휴양림 영역 외 지도 이동 제한 (여유 범위 적용)
   var swBound = new kakao.maps.LatLng(37.8785, 127.3025);
   var neBound = new kakao.maps.LatLng(37.8850, 127.3090);
   var unhBounds = new kakao.maps.LatLngBounds(swBound, neBound);
@@ -787,7 +782,6 @@ window.onload = function() {
     }
   });
 
-  // 두 좌표 간 거리(m) 계산 (하버사인 공식)
   function calcDistanceBetween(pt1, pt2) {
     var R = 6371000;
     var rad = Math.PI / 180;
@@ -836,7 +830,6 @@ window.onload = function() {
     sheet.classList.add('open');
   }
 
-  // 산책로 4개 코스 렌더링 + 산책로 선 중간 경로 이름 표기
   SAVED_TRAILS.forEach(function(tr) {
     var linePath = tr.coords.map(function(c) {
       return new kakao.maps.LatLng(c[0], c[1]);
@@ -904,7 +897,6 @@ window.onload = function() {
     }
   };
 
-  // 라이트박스 터치 스와이프 및 마우스 드래그 사진 넘기기
   var swipeStartX = 0;
   var swipeDeltaX = 0;
   var isSwiping = false;
@@ -1068,7 +1060,6 @@ window.onload = function() {
     sheet.classList.add('open');
   }
 
-  // 시설물 커스텀 오버레이 핀 생성
   PLACES.forEach(function(p) {
     var cls = p.group === 'room' ? 'pin-room' : 'pin-conv';
     var content = document.createElement('div');
@@ -1114,7 +1105,6 @@ window.onload = function() {
   document.getElementById('fRoom').onclick = function() { filterMap('room', 'fRoom'); };
   document.getElementById('fConv').onclick = function() { filterMap('conv', 'fConv'); };
 
-  // 시설목록 메뉴 모달
   var listModalBackdrop = document.getElementById('listModalBackdrop');
   var listItemsContainer = document.getElementById('listItemsContainer');
   var currentListFilter = 'all';
@@ -1194,7 +1184,6 @@ window.onload = function() {
     };
   });
 
-  // 지도 회전(나침반/방위 연동) 및 나침반 UI
   var mapRotationDeg = 0;
   var compassDial = document.getElementById('compassDial');
   var compassLabel = document.getElementById('compassLabel');
@@ -1223,22 +1212,6 @@ window.onload = function() {
     msgBar.textContent = '지도가 정북 방향으로 초기화되었습니다.';
   };
 
-  // 위성지도 / 일반지도 전환 버튼
-  document.getElementById('btnMapType').onclick = function() {
-    isSkyview = !isSkyview;
-    if (isSkyview) {
-      map.setMapTypeId(kakao.maps.MapTypeId.SKYVIEW);
-      this.textContent = '일반지도';
-      this.classList.remove('active');
-      msgBar.textContent = '카카오 순수 스카이뷰(위성) 지도로 전환되었습니다.';
-    } else {
-      map.setMapTypeId(kakao.maps.MapTypeId.ROADMAP);
-      this.textContent = '위성지도';
-      this.classList.add('active');
-      msgBar.textContent = '카카오 일반 지도로 전환되었습니다.';
-    }
-  };
-
   document.getElementById('btnResetView').onclick = function() {
     if (gpsMode === 2) {
       gpsMode = 1;
@@ -1251,7 +1224,6 @@ window.onload = function() {
     msgBar.textContent = '휴양림 전체 영역으로 화면을 맞췄습니다.';
   };
 
-  // 현위치 2단계 모드: 0(꺼짐) -> 1(현위치 추적중) -> 2(방위 회전중) -> 0(종료)
   var btnGps = document.getElementById('btnGps');
   var gpsMode = 0;
   var watchId = null;
