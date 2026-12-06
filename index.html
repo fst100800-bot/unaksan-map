@@ -120,7 +120,6 @@
     border-radius: 10px; font-size: 11.5px; max-width: 88%;
   }
 
-  /* 시설목록 드로어/모달 */
   .list-modal-backdrop {
     position: fixed; inset: 0; z-index: 1200;
     background: rgba(0,0,0,0.5); display: none; align-items: flex-end; justify-content: center;
@@ -285,7 +284,7 @@
   </div>
   <div class="filter-bar">
     <button type="button" class="f-btn menu-btn" id="btnOpenList">☰ 시설목록</button>
-    <button type="button" class="f-btn active" id="fAll">전체 (15개소)</button>
+    <button type="button" class="f-btn active" id="fAll">전체 (16개소)</button>
     <button type="button" class="f-btn" id="fRoom">객실</button>
     <button type="button" class="f-btn" id="fConv">편의시설</button>
     <button type="button" class="f-btn active" id="fLabel">이름표시</button>
@@ -306,7 +305,6 @@
     </span>
     <span id="compassLabel">N 북쪽</span>
   </button>
-  <button type="button" class="s-btn" id="btnMapType">일반지도</button>
 </div>
 
 <div class="msg-bar" id="msgBar">카카오 순수 스카이뷰 지도입니다. 시설 핀이나 산책로를 눌러보세요.</div>
@@ -320,7 +318,7 @@
     <div class="list-tabs">
       <button type="button" class="list-tab-btn active" data-list-filter="all">전체</button>
       <button type="button" class="list-tab-btn" data-list-filter="room">객실 (7개동·23실)</button>
-      <button type="button" class="list-tab-btn" data-list-filter="conv">편의시설 (8개소)</button>
+      <button type="button" class="list-tab-btn" data-list-filter="conv">편의시설 (9개소)</button>
       <button type="button" class="list-tab-btn" data-list-filter="trail">산책로 (4코스)</button>
     </div>
     <div class="list-items" id="listItemsContainer"></div>
@@ -585,7 +583,7 @@ window.onload = function() {
 
   var PLACES = [
     { id: 'ticket', name: '매표소', group: 'conv', tag: '주요편의시설', desc: '휴양림 입구 매표소 및 방문자 안내 구역입니다.', lat: 37.883255, lng: 127.306502 },
-    { id: 'parking', name: '주차장', group: 'conv', tag: '주요편의시설', desc: '휴양림 방문객 및 숙박객 전용 주차 구역입니다.', lat: 37.882869, lng: 127.30699 },
+    { id: 'parking', name: '주차장', group: 'conv', tag: '주요편의시설', desc: '휴양림 방문객 및 숙박객 전용 주차 구역입니다.', lat: 37.882944, lng: 127.306994 },
     { id: 'woodcraft', name: '목공예체험장', group: 'conv', tag: '주요편의시설', desc: '목공예 체험 및 숲 교육 활동이 진행되는 공간입니다.', lat: 37.881527, lng: 127.305685 },
     { id: 'toilet', name: '야외화장실', group: 'conv', tag: '주요편의시설', desc: '휴양림 내 공용 야외화장실입니다.', lat: 37.88184, lng: 127.305872 },
     { id: 'field', name: '다목적운동장', group: 'conv', tag: '주요편의시설', desc: '야외 활동 및 다목적 운동 공간입니다.', lat: 37.882068, lng: 127.304678 },
@@ -598,7 +596,8 @@ window.onload = function() {
     { id: 'yeonrip_e', name: '연립동 E동', group: 'room', tag: '객실', desc: '연립동 E동 객실별 사진 및 요금 안내입니다.', lat: 37.881109, lng: 127.305272 },
     { id: 'yeonrip_f', name: '연립동 F동', group: 'room', tag: '객실', desc: '연립동 F동 객실별 사진 및 요금 안내입니다.', lat: 37.880861, lng: 127.305311 },
     { id: 'unhyeonjeong', name: '숲속의집(운현정)', group: 'room', tag: '객실', desc: '숲속의 집 운현정 객실 사진 및 요금 안내입니다.', lat: 37.880417, lng: 127.305756 },
-    { id: 'recycling', name: '분리수거장', group: 'conv', tag: '주요편의시설', desc: '재활용품 및 생활폐기물 분리 배출 구역입니다.', lat: 37.882862, lng: 127.307162 }
+    { id: 'recycling', name: '분리수거장', group: 'conv', tag: '주요편의시설', desc: '재활용품 및 생활폐기물 분리 배출 구역입니다.', lat: 37.882867, lng: 127.307138 },
+    { id: 'kiln_site', name: '가마터', group: 'conv', tag: '주요편의시설', desc: '문화재복원가마터(Cultural Heritage Restoration Kiln Site) 구역입니다.', lat: 37.882375, lng: 127.30626 }
   ];
 
   var FOLDER_UNHYEONJEONG = [
@@ -743,9 +742,8 @@ window.onload = function() {
     woodcraft: FOLDER_WOODCRAFT
   };
 
-  // 카카오 순수 스카이뷰(SKYVIEW) 기본 초기화
+  // 카카오 순수 스카이뷰(SKYVIEW) 고정 초기화
   var mapCenter = new kakao.maps.LatLng(37.8819, 127.3056);
-  var isSkyview = true;
   var map = new kakao.maps.Map(mapEl, {
     center: mapCenter,
     level: 2,
@@ -754,7 +752,6 @@ window.onload = function() {
   map.setMinLevel(0);
   map.setMaxLevel(4);
 
-  // 전체보기 시 모든 시설과 산책로가 잘리지 않도록 여유 있게 영역 피팅
   function fitAllForestBounds() {
     var bounds = new kakao.maps.LatLngBounds();
     PLACES.forEach(function(p) {
@@ -771,7 +768,6 @@ window.onload = function() {
   }
   fitAllForestBounds();
 
-  // 휴양림 영역 외 지도 이동 제한 (여유 범위 적용)
   var swBound = new kakao.maps.LatLng(37.8785, 127.3025);
   var neBound = new kakao.maps.LatLng(37.8850, 127.3090);
   var unhBounds = new kakao.maps.LatLngBounds(swBound, neBound);
@@ -787,7 +783,6 @@ window.onload = function() {
     }
   });
 
-  // 두 좌표 간 거리(m) 계산 (하버사인 공식)
   function calcDistanceBetween(pt1, pt2) {
     var R = 6371000;
     var rad = Math.PI / 180;
@@ -836,7 +831,6 @@ window.onload = function() {
     sheet.classList.add('open');
   }
 
-  // 산책로 4개 코스 렌더링 + 산책로 선 중간 경로 이름 표기
   SAVED_TRAILS.forEach(function(tr) {
     var linePath = tr.coords.map(function(c) {
       return new kakao.maps.LatLng(c[0], c[1]);
@@ -904,7 +898,6 @@ window.onload = function() {
     }
   };
 
-  // 라이트박스 터치 스와이프 및 마우스 드래그 사진 넘기기
   var swipeStartX = 0;
   var swipeDeltaX = 0;
   var isSwiping = false;
@@ -1068,7 +1061,6 @@ window.onload = function() {
     sheet.classList.add('open');
   }
 
-  // 시설물 커스텀 오버레이 핀 생성
   PLACES.forEach(function(p) {
     var cls = p.group === 'room' ? 'pin-room' : 'pin-conv';
     var content = document.createElement('div');
@@ -1114,7 +1106,6 @@ window.onload = function() {
   document.getElementById('fRoom').onclick = function() { filterMap('room', 'fRoom'); };
   document.getElementById('fConv').onclick = function() { filterMap('conv', 'fConv'); };
 
-  // 시설목록 메뉴 모달
   var listModalBackdrop = document.getElementById('listModalBackdrop');
   var listItemsContainer = document.getElementById('listItemsContainer');
   var currentListFilter = 'all';
@@ -1194,7 +1185,6 @@ window.onload = function() {
     };
   });
 
-  // 지도 회전(나침반/방위 연동) 및 나침반 UI
   var mapRotationDeg = 0;
   var compassDial = document.getElementById('compassDial');
   var compassLabel = document.getElementById('compassLabel');
@@ -1223,22 +1213,6 @@ window.onload = function() {
     msgBar.textContent = '지도가 정북 방향으로 초기화되었습니다.';
   };
 
-  // 위성지도 / 일반지도 전환 버튼
-  document.getElementById('btnMapType').onclick = function() {
-    isSkyview = !isSkyview;
-    if (isSkyview) {
-      map.setMapTypeId(kakao.maps.MapTypeId.SKYVIEW);
-      this.textContent = '일반지도';
-      this.classList.remove('active');
-      msgBar.textContent = '카카오 순수 스카이뷰(위성) 지도로 전환되었습니다.';
-    } else {
-      map.setMapTypeId(kakao.maps.MapTypeId.ROADMAP);
-      this.textContent = '위성지도';
-      this.classList.add('active');
-      msgBar.textContent = '카카오 일반 지도로 전환되었습니다.';
-    }
-  };
-
   document.getElementById('btnResetView').onclick = function() {
     if (gpsMode === 2) {
       gpsMode = 1;
@@ -1251,7 +1225,6 @@ window.onload = function() {
     msgBar.textContent = '휴양림 전체 영역으로 화면을 맞췄습니다.';
   };
 
-  // 현위치 2단계 모드: 0(꺼짐) -> 1(현위치 추적중) -> 2(방위 회전중) -> 0(종료)
   var btnGps = document.getElementById('btnGps');
   var gpsMode = 0;
   var watchId = null;
